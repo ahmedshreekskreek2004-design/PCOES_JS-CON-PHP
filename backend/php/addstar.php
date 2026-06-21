@@ -3,21 +3,19 @@ session_start();
 
 $conn = new mysqli("localhost", "root", "", "apes_db");
 
-$data = json_decode(file_get_contents("php://input"), true);
 
-$score = $data["score"];
 
 $nombre = $_SESSION["nombre"];
 $password = $_SESSION["password"];
 
-if ($score > 0) {
+
 
     $sql = "UPDATE usuarios 
             SET estrella = estrella + ? 
             WHERE nombre = ? AND password = ?";
-
+if ($sql) {
     $stmt = $conn->prepare($sql);
-    $stmt->bind_param("iss", $score, $nombre, $password);
+    $stmt->bind_param("is",  $nombre, $password);
     $stmt->execute();
 
     $sql = "SELECT estrella FROM usuarios WHERE nombre=? AND password=?";

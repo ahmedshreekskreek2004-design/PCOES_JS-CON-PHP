@@ -33,9 +33,7 @@ async function selectar() {
     });
 }
 
-// ======================
-// فتح درس أو اختبار
-// ======================
+
 async function abrirLeccion(id, category) {
 
     let response = await fetch("../../backend/php/leccion.php", {
@@ -123,39 +121,36 @@ function corregirTest() {
             score++;
         }
     });
+    if (score >= 2) {
 
-    // عرض النتيجة فوراً
     document.getElementById("leccion_quiere").innerHTML += `
-        <h2>⭐ Tu puntuación: ${score} / ${window.testData.length}</h2>
+        <h2>✅ Aprobado</h2>
     `;
 
-    // إرسال النتيجة للـ backend
-    guardarEstrellas(score);
+    guardarEstrellas();
+
+} else {
+
+    document.getElementById("leccion_quiere").innerHTML += `
+        <h2>❌ Suspendido</h2>
+    `;
 }
-async function guardarEstrellas(score) {
+
+  
+    
+
+
+async function guardarEstrellas() {
 
     let response = await fetch("../../backend/php/addstar.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ score })
+        method: "POST"
     });
 
     let data = await response.json();
 
-    let viewer = document.getElementById("leccion_quiere");
-
     if (data.success === "ok") {
 
-        viewer.innerHTML += `
-            <p>⭐ Estrellas totales: ${data.estrella}</p>
-        `;
-
-    } else {
-
-        viewer.innerHTML += `
-            <p>${data.message}</p>
-        `;
+        document.getElementById("estrellas").innerHTML =
+            `⭐ ${data.estrella}`;
     }
-}
+}}
