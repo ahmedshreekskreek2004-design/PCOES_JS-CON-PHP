@@ -1,40 +1,28 @@
 <?php
 session_start();
+header("Content-Type: application/json");
 
-$conn = new mysqli("localhost", "root", "", "apes_db");
-
-
+require_once "../config/db.php";
 
 $nombre = $_SESSION["nombre"];
 $password = $_SESSION["password"];
 
+// زيادة نجمة
+$sql = "UPDATE usuarios SET estrella = estrella + 1 WHERE nombre = ? AND password = ?";
+$stmt = $conn->prepare($sql);
+$stmt->bind_param("ss", $nombre, $password);
+$stmt->execute();
 
+// جلب النتيجة
+$sql2 = "SELECT estrella FROM usuarios WHERE nombre = ? AND password = ?";
+$stmt2 = $conn->prepare($sql2);
+$stmt2->bind_param("ss", $nombre, $password);
+$stmt2->execute();
 
-    $sql = "UPDATE usuarios 
-            SET estrella = estrella + ? 
-            WHERE nombre = ? AND password = ?";
-if ($sql) {
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("is",  $nombre, $password);
-    $stmt->execute();
+$result = $stmt2->get_result();
+$row = $result->fetch_assoc();
 
-    $sql = "SELECT estrella FROM usuarios WHERE nombre=? AND password=?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ss", $nombre, $password);
-    $stmt->execute();
-
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-
-    echo json_encode([
-        "success" => "ok",
-        "estrella" => $row["estrella"]
-    ]);
-
-} else {
-
-    echo json_encode([
-        "success" => "error",
-        "message" => "No ganaste estrellas"
-    ]);
-}
+echo json_encode([
+    "success" => "ok",
+    "estrella" => $row["estrella"]
+]);

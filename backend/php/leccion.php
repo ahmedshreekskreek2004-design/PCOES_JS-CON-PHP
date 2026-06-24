@@ -1,23 +1,18 @@
 <?php
 header("Content-Type: application/json");
 
-$conn = new mysqli("localhost","root","","apes_db");
+require_once "../config/db.php";
 
 $data = json_decode(file_get_contents("php://input"), true);
 
-$category = $data["category"];
 $id = $data["id"];
+$category = $data["category"];
 
-$sql = "SELECT type,content FROM lecciones WHERE category = ? AND id = ?";
+$sql = "SELECT type, content FROM lecciones WHERE id = ? AND category = ?";
 $stmt = $conn->prepare($sql);
-
-$stmt->bind_param("si", $category, $id);
-
+$stmt->bind_param("is", $id, $category);
 $stmt->execute();
 
 $result = $stmt->get_result();
 
-$row = $result->fetch_assoc(); // سطر واحد فقط
-
-echo json_encode($row);
-?>
+echo json_encode($result->fetch_assoc());
